@@ -758,7 +758,7 @@ function renderResults() {
   html += `<div class="send-panel">
     <h3>📤 ベガに結果を送る — Send results to Bega</h3>
     <p>Send full analysis to Telegram</p>
-    <input class="name-input" id="taker-name" type="text" placeholder="Your name (e.g. Learner)" />
+    <input class="name-input" id="taker-name" type="text" placeholder="Write your name (e.g. Learner)" />
     <button class="btn btn-primary" onclick="sendResults(${pct}, ${totalCorrect}, ${total}, '${timeStr}', ${struggles.length}, ${slowQ.length})">Send to Telegram →</button>
     <div class="send-status" id="send-status"></div>
   </div>`;

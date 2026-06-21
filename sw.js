@@ -1,11 +1,12 @@
-const CACHE_NAME = 'learner-japanese-v1';
+const CACHE_NAME = 'learner-japanese-v2';
 
 // The core files to save directly to the iPhone
 const ASSETS = [
   '/',
   '/index.html',
   '/roadmap.html',
-  '/admin.html'
+  '/admin.html',
+  '/manifest.json'
 ];
 
 // 1. Install & Cache

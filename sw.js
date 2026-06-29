@@ -2,7 +2,7 @@
 // Strategy: stale-while-revalidate for app shell (instant load, silent refresh).
 // API calls (/api/*) always go to the network and are never cached.
 
-const CACHE = 'learner-jp-v16';
+const CACHE = 'learner-jp-v19';
 
 const ASSETS = [
   '/',
@@ -14,6 +14,7 @@ const ASSETS = [
   '/core.js',
   '/memory-engine.js',
   '/Coach.js',
+  '/n3-content.js',
   '/seed-data.js',
   '/feed-threads.js',
   '/jlpt-question-bank.js',

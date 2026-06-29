@@ -1,8 +1,10 @@
 // sw.js — offline-first service worker.
 // Strategy: stale-while-revalidate for app shell (instant load, silent refresh).
 // API calls (/api/*) always go to the network and are never cached.
+// Google Fonts are cached separately (cache-first) so the app renders offline.
 
-const CACHE = 'learner-jp-v12';
+const CACHE = 'learner-jp-v14';
+const FONT_CACHE = 'learner-fonts-v1';   // stable across app updates so fonts persist
 
 const ASSETS = [
   '/',
@@ -29,7 +31,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE && k !== FONT_CACHE).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
@@ -37,7 +39,26 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
 
-  // Never cache API or cross-origin (TTS voices, etc.) — go straight to network.
+  // Google Fonts (CSS + font files) — cache-first so the UI keeps its fonts offline.
+  if (url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com') {
+    e.respondWith(
+      caches.open(FONT_CACHE).then(async (cache) => {
+        const cached = await cache.match(e.request);
+        if (cached) return cached;
+        try {
+          const res = await fetch(e.request);
+          // status 200 (CSS, CORS) or opaque (font files, no-cors) are both cacheable
+          if (res && (res.status === 200 || res.type === 'opaque')) cache.put(e.request, res.clone());
+          return res;
+        } catch (err) {
+          return cached || Response.error();
+        }
+      })
+    );
+    return;
+  }
+
+  // Never cache API or other cross-origin (TTS voices, etc.) — go straight to network.
   if (url.pathname.startsWith('/api/') || url.origin !== location.origin) {
     return; // default browser handling
   }
@@ -53,11 +74,9 @@ self.addEventListener('fetch', (e) => {
           return res;
         })
         .catch(() => null);
-      // Cache hit → serve it now, let the network update run in the background.
       if (cached) { network; return cached; }
       const fresh = await network;
       if (fresh) return fresh;
-      // Offline page navigation with nothing cached → fall back to the app shell.
       if (e.request.mode === 'navigate') {
         return (await cache.match('/index.html')) || (await cache.match('/'));
       }
